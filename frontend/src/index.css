@@ -1,0 +1,113 @@
+@import "tailwindcss";
+
+@theme {
+  --color-primary: #4F46E5;
+  --color-primary-hover: #4338CA;
+  --color-primary-light: #EEF2FF;
+  
+  --color-secondary: #06B6D4;
+  --color-secondary-hover: #0891B2;
+  
+  --color-accent: #10B981;
+  --color-highlight: #8B5CF6;
+  --color-warning: #F59E0B;
+  --color-danger: #EF4444;
+
+  --color-bg-dark: #09090B;
+  --color-bg-dark-card: #111827;
+  --color-bg-dark-hover: #1F2937;
+
+  --color-bg-light: #F8FAFC;
+  --color-bg-light-card: #FFFFFF;
+  --color-bg-light-hover: #EEF2FF;
+  
+  --font-sans: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+
+@layer base {
+  :root {
+    --bg-main: var(--color-bg-light);
+    --bg-card: rgba(255, 255, 255, 0.7);
+    --bg-card-border: rgba(226, 232, 240, 0.8);
+    --text-main: #0F172A;
+    --text-muted: #64748B;
+  }
+
+  .dark {
+    --bg-main: var(--color-bg-dark);
+    --bg-card: rgba(17, 24, 39, 0.7);
+    --bg-card-border: rgba(31, 41, 55, 0.8);
+    --text-main: #F8FAFC;
+    --text-muted: #94A3B8;
+  }
+
+  body {
+    background-color: var(--bg-main);
+    color: var(--text-main);
+    font-family: var(--font-sans);
+    transition: background-color 0.3s ease, color 0.3s ease;
+    overflow-x: hidden;
+  }
+}
+
+@layer utilities {
+  /* Premium Glassmorphism */
+  .glass-card {
+    background: var(--bg-card);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid var(--bg-card-border);
+    box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.1);
+  }
+
+  .dark .glass-card {
+    box-shadow: 0 20px 40px -15px rgba(0, 0, 0, 0.5);
+  }
+
+  /* Soft Neumorphism */
+  .neu-button-light {
+    background: #FFFFFF;
+    box-shadow: 6px 6px 12px #e2e8f0, -6px -6px 12px #ffffff;
+  }
+
+  .dark .neu-button-dark {
+    background: #111827;
+    box-shadow: 6px 6px 14px #0a0e17, -6px -6px 14px #182237;
+  }
+
+  /* Custom Smooth Scrollbar */
+  .custom-scrollbar::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+  .custom-scrollbar::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  .custom-scrollbar::-webkit-scrollbar-thumb {
+    background: rgba(156, 163, 175, 0.4);
+    border-radius: 9999px;
+  }
+  .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+    background: rgba(156, 163, 175, 0.7);
+  }
+}
+
+/* Animated Blob Effects */
+@keyframes blob {
+  0% { transform: translate(0px, 0px) scale(1); }
+  33% { transform: translate(30px, -50px) scale(1.1); }
+  66% { transform: translate(-20px, 20px) scale(0.9); }
+  100% { transform: translate(0px, 0px) scale(1); }
+}
+
+.animate-blob {
+  animation: blob 7s infinite;
+}
+
+.animation-delay-2000 {
+  animation-delay: 2s;
+}
+
+.animation-delay-4000 {
+  animation-delay: 4s;
+}

@@ -1,0 +1,9 @@
+spring:
+  application:
+    name: text-pattern-detector
+
+server:
+  port: 8080
+  compression:
+    enabled: true
+    mime-types: application/json,application/xml,text/html,text/xml,text/plain
