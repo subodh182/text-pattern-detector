@@ -27,16 +27,27 @@ export interface AnalysisResults {
   aadhaarNumbers: string[];
   ipv6Addresses: string[];
   pinCodes: string[];
-  passportNumbers: string[];
+  passports?: string[];
+  passportNumbers?: string[];
   vehicleNumbers: string[];
   macAddresses: string[];
   hexColors: string[];
   times: string[];
   htmlTags: string[];
-  markdownLinks: string[];
+  mdLinks?: string[];
+  markdownLinks?: string[];
   filePaths: string[];
   programmingKeywords: string[];
+  upiIds?: string[];
   [key: string]: any;
+}
+
+export interface UploadedFileMeta {
+  name: string;
+  size: number;
+  type: string;
+  extension: string;
+  extractedText: string;
 }
 
 export const analyzeText = async (text: string): Promise<AnalysisResults> => {
