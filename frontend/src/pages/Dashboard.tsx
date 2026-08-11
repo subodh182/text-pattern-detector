@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Sparkles, Scan, BrainCircuit, ArrowRight, ShieldCheck, Zap } from 'lucide-react';
 import toast from 'react-hot-toast';
-import { analyzeText, type AnalysisResults, type UploadedFileMeta } from '../services/api';
+import { analyzeText, uploadAndAnalyze, type AnalysisResults, type UploadedFileMeta } from '../services/api';
 
 import { DocumentUploader } from '../components/DocumentUploader';
 import { LoadingPipeline } from '../components/LoadingPipeline';
@@ -21,28 +21,41 @@ const Dashboard: React.FC = () => {
   const [results, setResults] = useState<AnalysisResults | null>(null);
   const [executionTime, setExecutionTime] = useState(0);
 
-  const handleUpload = async (uploadedText: string, meta: UploadedFileMeta | null) => {
-    setText(uploadedText);
+  const handleUpload = async (uploadedPayload: string | File, meta: UploadedFileMeta | null) => {
     setFileMeta(meta);
     setResults(null);
     setIsAnalyzing(true);
     
+    // Set text to empty initially while analyzing
+    setText(typeof uploadedPayload === 'string' ? uploadedPayload : 'Extracting text from document...');
+    
     const start = performance.now();
     try {
+      let dataPromise;
+      if (uploadedPayload instanceof File) {
+        dataPromise = uploadAndAnalyze(uploadedPayload);
+      } else {
+        dataPromise = analyzeText(uploadedPayload);
+      }
+      
       // Artificial delay purely for showing the premium animated pipeline UI
-      // (because the real backend is sub-10ms and the user wouldn't see the UI)
-      const dataPromise = analyzeText(uploadedText);
       const delayPromise = new Promise(resolve => setTimeout(resolve, 1600)); // 1.6s minimum
       
       const [data] = await Promise.all([dataPromise, delayPromise]);
       const end = performance.now();
       
+      if (data.extractionFailed) {
+         toast.error("No readable text could be extracted from this document.", { duration: 5000 });
+      }
+      
+      setText(uploadedPayload instanceof File ? (data.extractedText || 'No readable text could be extracted from this document.') : uploadedPayload);
       setResults(data);
       setExecutionTime(Math.round(end - start - 1600) || 8); // Display real Java backend time
       toast.success('Document Intelligence analysis complete!');
     } catch (error: any) {
       console.error(error);
       toast.error(error?.response?.data?.error || 'Failed to connect to backend engine.');
+      setText('');
     } finally {
       setIsAnalyzing(false);
     }
@@ -162,7 +175,7 @@ const Dashboard: React.FC = () => {
                 {/* LEFT PANEL: Document Preview */}
                 <div className="w-full lg:w-5/12 xl:w-1/3 flex flex-col gap-6 relative">
                   <div className="sticky top-6">
-                    <DocumentPreview text={text} results={results} fileName={fileMeta?.name} />
+                    <DocumentPreview text={text} results={results} fileName={fileMeta?.name} fileMeta={fileMeta} />
                   </div>
                 </div>
 

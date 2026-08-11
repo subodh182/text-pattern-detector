@@ -39,6 +39,17 @@ export interface AnalysisResults {
   filePaths: string[];
   programmingKeywords: string[];
   upiIds?: string[];
+  
+  // Security & Threat
+  apiKeys?: string[];
+  jwtTokens?: string[];
+  dbConnections?: string[];
+  sqlInjections?: string[];
+  xssPayloads?: string[];
+  
+  // Response metadata
+  extractedText?: string;
+  extractionFailed?: boolean;
   [key: string]: any;
 }
 
@@ -48,10 +59,22 @@ export interface UploadedFileMeta {
   type: string;
   extension: string;
   extractedText: string;
+  blobUrl?: string;
 }
 
 export const analyzeText = async (text: string): Promise<AnalysisResults> => {
   const response = await api.post('/analyzer/analyze', { text });
+  return response.data;
+};
+
+export const uploadAndAnalyze = async (file: File): Promise<AnalysisResults> => {
+  const formData = new FormData();
+  formData.append('file', file);
+  const response = await api.post('/analyzer/upload', formData, {
+    headers: {
+      'Content-Type': 'multipart/form-data',
+    },
+  });
   return response.data;
 };
 

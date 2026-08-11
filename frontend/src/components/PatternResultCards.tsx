@@ -14,7 +14,7 @@ interface DetectorConfig {
   id: string;
   title: string;
   key: keyof AnalysisResults;
-  category: 'pii' | 'financial' | 'network' | 'dev';
+  category: 'pii' | 'financial' | 'network' | 'dev' | 'security';
   icon: React.ReactNode;
   colorClass: string;
   bgClass: string;
@@ -47,6 +47,12 @@ const DETECTORS: DetectorConfig[] = [
   { id: 'filepaths', title: 'System File Paths', key: 'filePaths', category: 'dev', icon: <Folder className="w-4 h-4" />, colorClass: 'text-teal-500', bgClass: 'bg-teal-500/10', badgeClass: 'border-teal-500/20 text-teal-600 dark:text-teal-400' },
   { id: 'markdown', title: 'Markdown Links', key: 'mdLinks', category: 'dev', icon: <LinkIcon className="w-4 h-4" />, colorClass: 'text-indigo-400', bgClass: 'bg-indigo-400/10', badgeClass: 'border-indigo-400/20 text-indigo-500 dark:text-indigo-400' },
   { id: 'htmltags', title: 'HTML / XML Tags', key: 'htmlTags', category: 'dev', icon: <Code className="w-4 h-4" />, colorClass: 'text-rose-400', bgClass: 'bg-rose-400/10', badgeClass: 'border-rose-400/20 text-rose-500 dark:text-rose-400' },
+
+  { id: 'apikeys', title: 'API Keys & Secrets', key: 'apiKeys', category: 'security', icon: <Key className="w-4 h-4" />, colorClass: 'text-rose-600', bgClass: 'bg-rose-600/10', badgeClass: 'border-rose-600/20 text-rose-700 dark:text-rose-400' },
+  { id: 'jwttokens', title: 'JWT Access Tokens', key: 'jwtTokens', category: 'security', icon: <Lock className="w-4 h-4" />, colorClass: 'text-purple-600', bgClass: 'bg-purple-600/10', badgeClass: 'border-purple-600/20 text-purple-700 dark:text-purple-400' },
+  { id: 'dbconn', title: 'Database Strings', key: 'dbConnections', category: 'security', icon: <Terminal className="w-4 h-4" />, colorClass: 'text-amber-600', bgClass: 'bg-amber-600/10', badgeClass: 'border-amber-600/20 text-amber-700 dark:text-amber-400' },
+  { id: 'sqli', title: 'SQL Injection Payloads', key: 'sqlInjections', category: 'security', icon: <AlertCircle className="w-4 h-4" />, colorClass: 'text-rose-600', bgClass: 'bg-rose-600/10', badgeClass: 'border-rose-600/20 text-rose-700 dark:text-rose-400 font-black animate-pulse' },
+  { id: 'xss', title: 'XSS Script Payloads', key: 'xssPayloads', category: 'security', icon: <AlertCircle className="w-4 h-4" />, colorClass: 'text-rose-600', bgClass: 'bg-rose-600/10', badgeClass: 'border-rose-600/20 text-rose-700 dark:text-rose-400 font-black animate-pulse' },
 ];
 
 interface Props {
@@ -54,7 +60,7 @@ interface Props {
 }
 
 export const PatternResultCards: React.FC<Props> = ({ results }) => {
-  const [activeTab, setActiveTab] = useState<'all' | 'pii' | 'financial' | 'network' | 'dev'>('all');
+  const [activeTab, setActiveTab] = useState<'all' | 'pii' | 'financial' | 'network' | 'dev' | 'security'>('all');
   const [searchTerm, setSearchTerm] = useState('');
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [expandedCards, setExpandedCards] = useState<Record<string, boolean>>({});
@@ -126,13 +132,14 @@ export const PatternResultCards: React.FC<Props> = ({ results }) => {
         
         {/* Category Tabs */}
         <div className="flex flex-wrap items-center gap-1 w-full xl:w-auto">
-          {(['all', 'pii', 'financial', 'network', 'dev'] as const).map((tab) => {
+          {(['all', 'pii', 'financial', 'network', 'dev', 'security'] as const).map((tab) => {
             const labels = {
               all: 'All Intelligence',
               pii: 'Contact & PII',
               financial: 'Financial & Legal',
               network: 'Network & Web',
-              dev: 'Developer & Code'
+              dev: 'Developer & Code',
+              security: 'Security & Threats'
             };
             return (
               <button

@@ -43,12 +43,25 @@ export const AIDocumentSummary: React.FC<Props> = ({ text, results, fileName }) 
     if (ips > 0) detectedParts.push(`${ips} Network IP ${ips === 1 ? 'Address' : 'Addresses'}`);
     if (keywords > 0) detectedParts.push(`${keywords} Programming Language ${keywords === 1 ? 'Keyword' : 'Keywords'}`);
 
+    // Security
+    const apiKeys = results.apiKeys?.length || 0;
+    const jwt = results.jwtTokens?.length || 0;
+    const sqli = results.sqlInjections?.length || 0;
+    const xss = results.xssPayloads?.length || 0;
+
+    if (apiKeys > 0) detectedParts.push(`${apiKeys} API ${apiKeys === 1 ? 'Key/Secret' : 'Keys/Secrets'}`);
+    if (jwt > 0) detectedParts.push(`${jwt} Access ${jwt === 1 ? 'Token' : 'Tokens'}`);
+    if (sqli > 0) detectedParts.push(`${sqli} SQLi ${sqli === 1 ? 'Payload' : 'Payloads'}`);
+    if (xss > 0) detectedParts.push(`${xss} XSS ${xss === 1 ? 'Payload' : 'Payloads'}`);
+
     const entitiesMentioned = [];
     if (emails > 0 || phones > 0) entitiesMentioned.push('Contact Points');
     if (pan > 0 || gst > 0 || creditCards > 0) entitiesMentioned.push('Financial & Tax Credentials');
     if (aadhaar > 0 || passports > 0) entitiesMentioned.push('Government Biometric Identity Data');
     if (ips > 0 || keywords > 0) entitiesMentioned.push('Network & Code Artifacts');
     if (dates > 0) entitiesMentioned.push('Chronological Milestones');
+    if (apiKeys > 0 || jwt > 0) entitiesMentioned.push('Application Secrets/Tokens');
+    if (sqli > 0 || xss > 0) entitiesMentioned.push('Malicious Injection Payloads');
 
     const detectedString = detectedParts.length > 0 
       ? detectedParts.slice(0, 4).join(', ') + (detectedParts.length > 4 ? `, plus ${detectedParts.length - 4} other categories` : '')

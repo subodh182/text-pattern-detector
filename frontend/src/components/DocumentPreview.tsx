@@ -7,11 +7,15 @@ interface Props {
   text: string;
   results: AnalysisResults | null;
   fileName?: string;
+  fileMeta?: any; // UploadedFileMeta
 }
 
-export const DocumentPreview: React.FC<Props> = ({ text, results, fileName }) => {
-  const [activeTab, setActiveTab] = useState<'preview' | 'code' | 'raw'>('preview');
+export const DocumentPreview: React.FC<Props> = ({ text, results, fileName, fileMeta }) => {
+  const [activeTab, setActiveTab] = useState<'original' | 'preview' | 'code' | 'raw'>('preview');
   const [isExpanded, setIsExpanded] = useState(false);
+  
+  const isImage = fileName?.match(/\.(jpg|jpeg|png)$/i) || fileMeta?.type?.startsWith('image/');
+  const isPdf = fileName?.match(/\.pdf$/i) || fileMeta?.type === 'application/pdf';
 
   // We build a list of all detected patterns and their associated colors
   const highlightMap = useMemo(() => {
@@ -144,11 +148,19 @@ export const DocumentPreview: React.FC<Props> = ({ text, results, fileName }) =>
 
         <div className="flex items-center gap-2">
           <div className="flex bg-gray-100 dark:bg-gray-800 p-1 rounded-xl">
+            {(isImage || isPdf) && fileMeta?.blobUrl && (
+              <button
+                onClick={() => setActiveTab('original')}
+                className={`px-3 py-1.5 text-xs font-bold rounded-lg flex items-center gap-1.5 transition-all ${activeTab === 'original' ? 'bg-white dark:bg-gray-700 text-indigo-600 dark:text-indigo-400 shadow-sm' : 'text-gray-500 hover:text-gray-700 dark:hover:text-gray-300'}`}
+              >
+                <Eye className="w-3.5 h-3.5" /> Original
+              </button>
+            )}
             <button
               onClick={() => setActiveTab('preview')}
               className={`px-3 py-1.5 text-xs font-bold rounded-lg flex items-center gap-1.5 transition-all ${activeTab === 'preview' ? 'bg-white dark:bg-gray-700 text-indigo-600 dark:text-indigo-400 shadow-sm' : 'text-gray-500 hover:text-gray-700 dark:hover:text-gray-300'}`}
             >
-              <Eye className="w-3.5 h-3.5" /> Smart View
+              <AlignLeft className="w-3.5 h-3.5" /> Smart View
             </button>
             <button
               onClick={() => setActiveTab('raw')}
@@ -175,21 +187,35 @@ export const DocumentPreview: React.FC<Props> = ({ text, results, fileName }) =>
 
       {/* Editor Content Area */}
       <div className="flex-1 overflow-y-auto p-6 bg-white/40 dark:bg-[#09090B]/40 custom-scrollbar relative">
+        {activeTab === 'original' && fileMeta?.blobUrl && (
+          <div className="flex justify-center items-center w-full h-full min-h-[400px]">
+            {isImage ? (
+              <img src={fileMeta.blobUrl} alt={fileName} className="max-w-full rounded-xl border border-gray-200/50 shadow-md" />
+            ) : (
+              <iframe src={fileMeta.blobUrl} className="w-full h-full min-h-[500px] rounded-xl border border-gray-200/50 shadow-md" title={fileName} />
+            )}
+          </div>
+        )}
+
         {activeTab === 'preview' && (
           <div className="whitespace-pre-wrap font-sans text-sm leading-relaxed text-gray-800 dark:text-gray-200">
-            {renderHighlightedText()}
+            {results?.extractionFailed ? (
+               <div className="text-center p-8 text-rose-500 bg-rose-50 dark:bg-rose-900/10 rounded-xl border border-rose-200 dark:border-rose-800">
+                 No readable text could be extracted from this document.
+               </div>
+            ) : renderHighlightedText()}
           </div>
         )}
 
         {activeTab === 'raw' && (
           <div className="whitespace-pre-wrap font-mono text-sm leading-relaxed text-gray-700 dark:text-gray-300">
-            {text}
+            {results?.extractionFailed ? "No readable text could be extracted from this document." : text}
           </div>
         )}
 
         {activeTab === 'code' && (
           <pre className="font-mono text-xs sm:text-sm leading-relaxed text-emerald-600 dark:text-emerald-400">
-            <code>{text}</code>
+            <code>{results?.extractionFailed ? "No readable text could be extracted from this document." : text}</code>
           </pre>
         )}
       </div>

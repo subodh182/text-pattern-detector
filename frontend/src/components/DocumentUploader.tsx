@@ -51,7 +51,7 @@ export const analyzeData = async (payload: any) => {
 ];
 
 interface Props {
-  onUpload: (text: string, meta: UploadedFileMeta | null) => void;
+  onUpload: (payload: string | File, meta: UploadedFileMeta | null) => void;
   isAnalyzing: boolean;
 }
 
@@ -70,18 +70,19 @@ export const DocumentUploader: React.FC<Props> = ({ onUpload, isAnalyzing }) => 
 
   const processFile = async (file: File) => {
     try {
-      const text = await file.text();
+      const blobUrl = URL.createObjectURL(file);
       const meta: UploadedFileMeta = {
         name: file.name,
         size: file.size,
-        type: file.type || 'text/plain',
+        type: file.type || 'application/octet-stream',
         extension: file.name.split('.').pop() || '',
-        extractedText: text
+        extractedText: '',
+        blobUrl
       };
-      onUpload(text, meta);
-      toast.success(`Successfully extracted ${file.size} bytes from ${file.name}`);
+      onUpload(file, meta);
+      toast.success(`Processing ${file.name}...`);
     } catch (error) {
-      toast.error('Failed to read file. Please ensure it is a text-based format (TXT, JSON, CSV, LOG, Code).');
+      toast.error('Failed to process file.');
     }
   };
 

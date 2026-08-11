@@ -43,19 +43,30 @@ export const classifyDocument = (text: string, results: AnalysisResults | null, 
   const keywords = results?.programmingKeywords?.length || 0;
   const dates = results?.dates?.length || 0;
 
-  // Calculate high risk if sensitive PII exists
-  if (creditCards > 0 || passports > 0 || aadhaar > 0) {
-    riskLevel = 'High';
-    riskScore = 82 + Math.min(18, creditCards * 5 + aadhaar * 4);
-    healthScore = Math.max(30, 100 - riskScore);
-  } else if (pan > 0 || gst > 0 || ips > 2) {
+  // Security & Threat patterns
+  const apiKeys = results?.apiKeys?.length || 0;
+  const jwt = results?.jwtTokens?.length || 0;
+  const db = results?.dbConnections?.length || 0;
+  const sqli = results?.sqlInjections?.length || 0;
+  const xss = results?.xssPayloads?.length || 0;
+
+  // Context-aware risk calculation
+  if (apiKeys > 0 || jwt > 0 || db > 0 || sqli > 0 || xss > 0 || creditCards > 0) {
+    riskLevel = 'Critical';
+    riskScore = 90 + Math.min(10, sqli * 5 + apiKeys * 3 + creditCards * 2);
+    healthScore = Math.max(5, 100 - riskScore);
+  } else if (passports > 0 || aadhaar > 0 || pan > 0) {
     riskLevel = 'Medium';
-    riskScore = 48 + Math.min(25, pan * 4 + gst * 3);
-    healthScore = Math.max(50, 100 - riskScore);
+    riskScore = 40 + Math.min(25, passports * 5 + aadhaar * 4 + pan * 2);
+    healthScore = Math.max(40, 100 - riskScore);
+  } else if (gst > 0 || ips > 2) {
+    riskLevel = 'Low';
+    riskScore = 20 + Math.min(15, gst * 3 + ips * 2);
+    healthScore = Math.max(65, 100 - riskScore);
   } else {
     riskLevel = 'Low';
-    riskScore = Math.max(5, Math.min(30, emails * 2 + phones * 2));
-    healthScore = Math.max(80, 100 - riskScore);
+    riskScore = Math.max(5, Math.min(15, emails * 2 + phones * 2));
+    healthScore = Math.max(85, 100 - riskScore);
   }
 
   // Type identification logic
@@ -93,9 +104,7 @@ export const classifyDocument = (text: string, results: AnalysisResults | null, 
     type = 'Aadhaar Identity Card';
     confidence = 99.4;
     category = 'Identity & Legal';
-    description = 'Indian government issued 12-digit biometric identity document containing high-sensitivity PII.';
-    riskLevel = 'Critical';
-    riskScore = 92;
+    description = 'Indian government issued 12-digit biometric identity document containing PII.';
   } else if (name.includes('pan') || pan > 0 && (content.includes('income tax department') || content.includes('permanent account number'))) {
     type = 'PAN Card Document';
     confidence = 99.1;
@@ -106,8 +115,6 @@ export const classifyDocument = (text: string, results: AnalysisResults | null, 
     confidence = 98.7;
     category = 'Identity & Legal';
     description = 'Official travel identification document with sensitive passport number, nationality, and DOB.';
-    riskLevel = 'Critical';
-    riskScore = 95;
   } else if (name.includes('driving') || content.includes('driving licence') || content.includes('motor vehicles department')) {
     type = 'Driving License';
     confidence = 96.3;
@@ -127,8 +134,6 @@ export const classifyDocument = (text: string, results: AnalysisResults | null, 
     type = 'Medical Diagnostic Report';
     confidence = 94.6;
     category = 'Identity & Legal';
-    riskLevel = 'High';
-    riskScore = 86;
     description = 'Confidential healthcare record containing diagnostic metrics, physician notes, and patient PII.';
   } else if (name.includes('agreement') || content.includes('non-disclosure agreement') || content.includes('memorandum of understanding') || content.includes('whereas the parties')) {
     type = 'Legal Contract / Agreement';

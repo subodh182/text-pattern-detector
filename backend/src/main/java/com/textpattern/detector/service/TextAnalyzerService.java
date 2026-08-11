@@ -36,6 +36,13 @@ public class TextAnalyzerService {
     private static final Pattern FILE_PATH_PATTERN = Pattern.compile("(?:/[\\w\\.\\-]+)+|(?i:[a-z]:\\\\(?:[\\w\\.\\-]+\\\\?)+)");
     private static final Pattern KEYWORDS_PATTERN = Pattern.compile("\\b(class|public|private|static|void|function|const|let|var|if|else|return|import|export)\\b");
 
+    // Security & Threat Patterns
+    private static final Pattern API_KEY_PATTERN = Pattern.compile("(?i)(api[_-]?key|access[_-]?key|secret[_-]?key|aws[_-]?access[_-]?key[_-]?id)['\"\\s:=]+([a-zA-Z0-9_\\-]{20,})");
+    private static final Pattern JWT_PATTERN = Pattern.compile("eyJ[A-Za-z0-9_-]{10,}\\.[A-Za-z0-9_-]{10,}\\.[A-Za-z0-9_-]{10,}");
+    private static final Pattern DB_CONN_PATTERN = Pattern.compile("(?i)(mongodb|jdbc:mysql|jdbc:postgresql|jdbc:oracle|postgres|redis)://[^\\s'\"]+");
+    private static final Pattern SQL_INJECTION_PATTERN = Pattern.compile("(?i)(UNION\\s+(?:ALL\\s+)?SELECT|DROP\\s+TABLE|OR\\s+1=1|--\\s*$)");
+    private static final Pattern XSS_PATTERN = Pattern.compile("(?i)(<script.*?>.*?</script>|javascript:[^\"']+)");
+
 
     public Map<String, Object> analyzeText(String text) {
         Map<String, Object> result = new HashMap<>();
@@ -63,6 +70,12 @@ public class TextAnalyzerService {
         result.put("mdLinks", extractPattern(text, MD_LINK_PATTERN));
         result.put("filePaths", extractPattern(text, FILE_PATH_PATTERN));
         result.put("programmingKeywords", extractPattern(text, KEYWORDS_PATTERN));
+        
+        result.put("apiKeys", extractPattern(text, API_KEY_PATTERN));
+        result.put("jwtTokens", extractPattern(text, JWT_PATTERN));
+        result.put("dbConnections", extractPattern(text, DB_CONN_PATTERN));
+        result.put("sqlInjections", extractPattern(text, SQL_INJECTION_PATTERN));
+        result.put("xssPayloads", extractPattern(text, XSS_PATTERN));
 
         result.put("statistics", calculateStatistics(text));
 
